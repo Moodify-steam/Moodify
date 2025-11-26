@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moodify - Miedo</title>
+    <!-- REPRODUCTOR DE MÚSICA CON AUTOPLAY Y CONTROLES -->
+<audio id="musicAlegria" controls autoplay>
+    <source src="musica miedo.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+</audio>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #e8e4f3 0%, #d4c5f9 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: white;
+            border-bottom: 2px solid #f0f0f0;
+            position: relative;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .menu-icon {
+            width: 35px;
+            height: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            z-index: 1001;
+            transition: transform 0.3s;
+        }
+
+        .menu-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .menu-icon span {
+            width: 100%;
+            height: 3px;
+            background: black;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .menu-icon.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .menu-icon.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-icon.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Menú lateral */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 450px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: right 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            padding: 100px 40px 40px;
+            overflow-y: auto;
+        }
+
+        .side-menu.active {
+            right: 0;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .menu-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-align: center;
+            color: #000;
+        }
+
+        .menu-emotions {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .menu-emotion-btn {
+            padding: 25px 35px;
+            border: none;
+            border-radius: 60px;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            font-family: 'Georgia', serif;
+        }
+
+        .menu-emotion-btn:hover {
+            transform: translateX(-15px) scale(1.05);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .menu-emotion-btn.alegria {
+            background: linear-gradient(135deg, #ffe70e 0%, #ffd700 100%);
+            color: #000;
+        }
+
+        .menu-emotion-btn.tristeza {
+            background: linear-gradient(135deg, #01477f 0%, #003d6b 100%);
+        }
+
+        .menu-emotion-btn.enojo {
+            background: linear-gradient(135deg, #ff0202 0%, #cc0000 100%);
+        }
+
+        .menu-emotion-btn.miedo {
+            background: linear-gradient(135deg, #9c47d8 0%, #7a35a8 100%);
+        }
+
+        .menu-emotion-btn.ansiedad {
+            background: linear-gradient(135deg, #ec8c0e 0%, #d47a0a 100%);
+        }
+
+        .emotion-header {
+            background: linear-gradient(135deg, #6b5b8e 0%, #4a3a6b 100%);
+            color: white;
+            text-align: center;
+            padding: 40px;
+            font-size: 48px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            border-radius: 15px;
+            margin: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            padding: 30px 50px;
+            background: white;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .icon-card {
+            background: linear-gradient(135deg, #9b8bb5 0%, #7a6a95 100%);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 20px rgba(107, 91, 142, 0.3);
+            text-decoration: none;
+            display: block;
+        }
+
+        .icon-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(107, 91, 142, 0.5);
+        }
+
+        .icon-card .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .icon-card .label {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #1a1a1a;
+        }
+
+        .illustration {
+            width: 100%;
+            padding: 40px 50px;
+            background: white;
+            text-align: center;
+        }
+
+        .content-section {
+            padding: 50px;
+            background: white;
+        }
+
+        .definition {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 30px;
+            text-align: justify;
+        }
+
+        .definition-box {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #6b5b8e;
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            font-size: 32px;
+            color: #6b5b8e;
+            margin-bottom: 30px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .emoji-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #9b8bb5, #7a6a95);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 5px 20px rgba(107, 91, 142, 0.4);
+        }
+
+        .feelings-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feelings-list li {
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+            border-left: 5px solid #6b5b8e;
+            border-radius: 5px;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        .feelings-list li strong {
+            color: #6b5b8e;
+        }
+
+        .feelings-list li::before {
+            content: "• ";
+            color: #6b5b8e;
+            font-weight: bold;
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, #6b5b8e 0%, #4a3a6b 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            margin: 40px auto 0;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 20px rgba(107, 91, 142, 0.3);
+            max-width: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(107, 91, 142, 0.5);
+        }
+
+        .phone-icon {
+            font-size: 24px;
+        }
+        
+        @media (max-width: 1024px) {
+            .icon-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .side-menu {
+                width: 350px;
+                right: -350px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .icon-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .side-menu {
+                width: 90%;
+                right: -90%;
+                padding: 80px 30px 30px;
+            }
+            
+            .menu-emotion-btn {
+                font-size: 18px;
+                padding: 20px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay del menú -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <!-- Menú lateral -->
+    <div class="side-menu" id="sideMenu">
+        <h2 class="menu-title">Emociones</h2>
+        <div class="menu-emotions">
+            <a href="alegria.html" class="menu-emotion-btn alegria">Alegría</a>
+            <a href="tristeza.html" class="menu-emotion-btn tristeza">Tristeza</a>
+            <a href="enojo.html" class="menu-emotion-btn enojo">Enojo</a>
+            <a href="miedo.html" class="menu-emotion-btn miedo">Miedo</a>
+            <a href="ansiedad.html" class="menu-emotion-btn ansiedad">Ansiedad</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <a href="emociones.html" style="text-decoration:none;">
+                <div class="logo-text">
+    <img src="nombre steam.png" 
+         alt="Moodify Logo" 
+         class="logo-img">
+</div>
+            </a>
+            <div class="menu-icon" id="menuIcon">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </header>
+
+        <div class="emotion-header">
+            Miedo
+        </div>
+
+        <div class="icon-card" style="cursor: default;">
+    <div class="icon">🎬</div>
+    <div class="label">Video Interactivo</div>
+
+    <!-- SHORT DE YOUTUBE DENTRO DE LA CAJA -->
+    <div style="margin-top: 20px; width: 100%; height: 260px; border-radius: 12px; overflow: hidden;">
+        <iframe 
+            width="100%" 
+            height="100%"
+            src="https://www.youtube.com/embed/cqeP78kSHYg"
+            title="Video interactivo Miedo"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+        </iframe>
+    </div>
+</div>
+
+            <a href="https://wordwall.net/es-ar/community/miedo" target="_blank" class="icon-card">
+                <div class="icon">🎲</div>
+                <div class="label">ACTIVIDAD INTERACTIVA</div>
+            </a>
+        </div>
+
+        <div class="illustration">
+           <img src="fondo miedo.png" alt="Imagen miedo" style="width: 100%; max-width: 800px; border-radius: 20px;"> 
+            <p style="font-size: 80px;">😰💜</p>
+        </div>
+
+        <div class="content-section">
+            <div class="definition-box">
+                <p class="definition">
+                    El <strong>miedo</strong> es una emoción básica y universal que aparece cuando enfrentamos una amenaza, ya sea real o imaginaria. Su función principal es protegernos preparándonos para reaccionar ante situaciones que puedan ser peligrosas.
+                </p>
+                <p class="definition" style="margin-bottom: 0;">
+                    Es una emoción instintiva y necesaria para la supervivencia, ya que nos ayuda a mantenernos a salvo.
+                </p>
+            </div>
+
+            <h2 class="section-title">
+                <span>Sentimientos relacionados con el miedo</span>
+                <div class="emoji-icon">😰</div>
+            </h2>
+
+            <ul class="feelings-list">
+                <li><strong>Ansiedad:</strong> miedo anticipado a algo que podría ocurrir.</li>
+                <li><strong>Preocupación:</strong> mucho miedo por algo real o imaginario incierta.</li>
+                <li><strong>Inseguridad:</strong> sensación de no poder controlar lo que pasa.</li>
+                <li><strong>Terror o pánico:</strong> miedo extremo que puede paralizar o causar reacciones excesivas o impulsivas.</li>
+                <li><strong>Desconfianza:</strong> temor hacia las intenciones o acciones de otros.</li>
+                <li><strong>Tensión o nerviosismo:</strong> respuesta física y mental ante el estrés.</li>
+            </ul>
+
+            <a href="psicologa.html" style="text-decoration: none; color: inherit;">
+                <div class="cta-button">
+                    <span>Encuentra tu calma, domina tus emociones</span>
+                    <span class="phone-icon">📞</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const menuIcon = document.getElementById('menuIcon');
+        const sideMenu = document.getElementById('sideMenu');
+        const menuOverlay = document.getElementById('menuOverlay');
+
+        function toggleMenu() {
+            menuIcon.classList.toggle('active');
+            sideMenu.classList.toggle('active');
+            menuOverlay.classList.toggle('active');
+        }
+
+        menuIcon.addEventListener('click', toggleMenu);
+        menuOverlay.addEventListener('click', toggleMenu);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && sideMenu.classList.contains('active')) {
+                toggleMenu();
+            }
+        });
+    </script>
+</body>
+</html>

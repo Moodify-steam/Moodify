@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moodify</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: white;
+            min-height: 100vh;
+        }
+
+        .header {
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #000;
+        }
+
+        .bullet {
+            width: 8px;
+            height: 8px;
+            background: black;
+            border-radius: 50%;
+        }
+
+        .menu-icon {
+            width: 35px;
+            height: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .menu-icon span {
+            width: 100%;
+            height: 3px;
+            background: black;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+
+        .menu-icon:hover span {
+            background: #666;
+        }
+
+        .emoji-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 25px 60px;
+            background: rgb(255, 255, 255);
+        }
+
+        .emoji-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .emoji-circle:hover {
+            transform: scale(1.15);
+        }
+
+        .emoji-circle.sleepy { background: #d4c5f9; }
+        .emoji-circle.happy { background: #ffe066; }
+        .emoji-circle.calm { background: #9fd9c9; }
+        .emoji-circle.neutral { background: #a8d5ed; }
+        .emoji-circle.angry { background: #ff9999; }
+        .emoji-circle.laugh { background: #f5c7f7; }
+
+        .main-section {
+            background: rgb(245, 245, 245);
+            padding: 60px;
+            min-height: calc(100vh - 200px);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-cloud {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            height: 400px;
+            margin-bottom: 40px;
+            background: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 15px,
+                    rgba(240,240,240,0.3) 15px,
+                    rgba(240,240,240,0.3) 30px
+                );
+            border-radius: 20px;
+        }
+
+        .emoji-side {
+            position: absolute;
+            display: flex;
+            flex-wrap: wrap;
+            width: 200px;
+            gap: 10px;
+            padding: 20px;
+        }
+
+        .emoji-left {
+            left: 0;
+            top: 0;
+        }
+
+        .emoji-right {
+            right: 0;
+            top: 0;
+        }
+
+        .mini-emoji {
+            font-size: 36px;
+            animation: float 3s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .mini-emoji:hover {
+            transform: scale(1.2);
+        }
+
+        .mini-emoji:nth-child(odd) {
+            animation-delay: 0.5s;
+        }
+
+        .mini-emoji:nth-child(3n) {
+            animation-delay: 1s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(8deg); }
+        }
+
+        .center-logo {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        .smiley {
+            width: 110px;
+            height: 110px;
+            border: 5px solid black;
+            border-radius: 50%;
+            position: relative;
+            background: white;
+        }
+
+        .smiley-eyes {
+            display: flex;
+            gap: 20px;
+            position: absolute;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .eye {
+            width: 15px;
+            height: 15px;
+            background: black;
+            border-radius: 50%;
+        }
+
+        .smiley-mouth {
+            width: 30px;
+            height: 15px;
+            border: 3px solid black;
+            border-top: none;
+            border-radius: 0 0 30px 30px;
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 64px;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 24px;
+            color: #333;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        .footer-bar {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            padding: 30px 60px;
+            background: white;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .footer-emoji {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            animation: bounce 2s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .footer-emoji:hover {
+            transform: scale(1.15);
+            animation: none;
+        }
+
+        .footer-emoji:nth-child(1) { 
+            background: #e8f4f8; 
+            animation-delay: 0s; 
+        }
+        .footer-emoji:nth-child(2) { 
+            background: #ffc9d4; 
+            animation-delay: 0.2s; 
+        }
+        .footer-emoji:nth-child(3) { 
+            background: #ff7575; 
+            animation-delay: 0.4s; 
+        }
+        .footer-emoji:nth-child(4) { 
+            background: #d4c5f9; 
+            animation-delay: 0.6s; 
+        }
+        .footer-emoji:nth-child(5) { 
+            background: #ffe066; 
+            animation-delay: 0.8s; 
+        }
+        .footer-emoji:nth-child(6) { 
+            background: #9fd9c9; 
+            animation-delay: 1s; 
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 30px;
+            }
+
+            .logo-text {
+                font-size: 18px;
+            }
+
+            .emoji-bar {
+                gap: 15px;
+                padding: 20px 30px;
+            }
+
+            .emoji-circle {
+                width: 45px;
+                height: 45px;
+                font-size: 24px;
+            }
+
+            .main-section {
+                padding: 40px 20px;
+            }
+
+            .emoji-cloud {
+                height: 300px;
+            }
+
+            .emoji-side {
+                width: 120px;
+            }
+
+            .mini-emoji {
+                font-size: 24px;
+            }
+
+            .center-logo {
+                width: 100px;
+                height: 100px;
+            }
+
+            .smiley {
+                width: 70px;
+                height: 70px;
+            }
+
+            .title {
+                font-size: 40px;
+            }
+
+            .subtitle {
+                font-size: 18px;
+            }
+
+            .footer-bar {
+                gap: 15px;
+                padding: 20px 30px;
+            }
+
+            .footer-emoji {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-text">
+    <img src="nombre steam.png" 
+         alt="Moodify Logo" 
+         class="logo-img">
+</div>
+
+        <div class="menu-icon">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <div class="emoji-bar">
+        <div class="emoji-circle sleepy">😴</div>
+        <div class="emoji-circle happy">😊</div>
+        <div class="emoji-circle calm">😌</div>
+        <div class="emoji-circle neutral">😐</div>
+        <div class="emoji-circle angry">😡</div>
+        <div class="emoji-circle laugh">😂</div>
+    </div>
+
+    <div class="main-section">
+        <div class="emoji-cloud">
+            <div class="emoji-side emoji-left">
+                <span class="mini-emoji">😊</span>
+                <span class="mini-emoji">💛</span>
+                <span class="mini-emoji">😃</span>
+                <span class="mini-emoji">💚</span>
+                <span class="mini-emoji">😄</span>
+                <span class="mini-emoji">💙</span>
+                <span class="mini-emoji">😁</span>
+                <span class="mini-emoji">🌟</span>
+                <span class="mini-emoji">😊</span>
+                <span class="mini-emoji">💖</span>
+                <span class="mini-emoji">✨</span>
+                <span class="mini-emoji">😃</span>
+            </div>
+
+            <a href="emociones.html#sentimientos" style="text-decoration:none; color:inherit;">
+    <div class="center-logo">
+       <!-- <div class="smiley">
+            <div class="smiley-eyes">
+                <div class="eye"></div>
+                <div class="eye"></div>
+            </div>
+            <div class="smiley-mouth"></div>
+        </div>-->
+        <img src="logo steam.png" alt="">
+    </div>
+</a>
+
+            <div class="emoji-side emoji-right">
+                <span class="mini-emoji">💙</span>
+                <span class="mini-emoji">😊</span>
+                <span class="mini-emoji">⭐</span>
+                <span class="mini-emoji">❤️</span>
+                <span class="mini-emoji">😃</span>
+                <span class="mini-emoji">💚</span>
+                <span class="mini-emoji">🌟</span>
+                <span class="mini-emoji">😄</span>
+                <span class="mini-emoji">💛</span>
+                <span class="mini-emoji">😁</span>
+                <span class="mini-emoji">✨</span>
+                <span class="mini-emoji">💖</span>
+            </div>
+        </div>
+
+        <div class="logo-text">
+    <img src="nombre steam.png" 
+         alt="Moodify Logo" 
+         class="logo-img">
+</div>
+
+        <div class="subtitle">Encuentra tu calma, domina tus emociones.</div>
+    </div>
+
+    <div class="footer-bar">
+        <div class="footer-emoji">😤</div>
+        <div class="footer-emoji">😖</div>
+        <div class="footer-emoji">😡</div>
+        <div class="footer-emoji">😴</div>
+        <div class="footer-emoji">🤩</div>
+        <div class="footer-emoji">😊</div>
+    </div>
+</body>
